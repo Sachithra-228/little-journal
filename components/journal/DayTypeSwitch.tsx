@@ -2,7 +2,7 @@
 
 import { KeyboardEvent } from "react";
 import { motion } from "framer-motion";
-import { Building2, House, Palmtree } from "lucide-react";
+import { Building2, House, Palmtree, PartyPopper } from "lucide-react";
 import { dayTypes, type DayType } from "@/lib/journals";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,8 @@ interface DayTypeSwitchProps {
 const options = [
   { value: "onsite" as const, label: "Onsite", shortLabel: "Onsite", icon: Building2 },
   { value: "remote" as const, label: "Work from home", shortLabel: "Home", icon: House },
-  { value: "leave" as const, label: "Leave", shortLabel: "Leave", icon: Palmtree }
+  { value: "leave" as const, label: "Leave", shortLabel: "Leave", icon: Palmtree },
+  { value: "holiday" as const, label: "Office holiday", shortLabel: "Holiday", icon: PartyPopper }
 ];
 
 export function DayTypeSwitch({ value, onChange }: DayTypeSwitchProps) {

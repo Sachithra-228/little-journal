@@ -13,6 +13,7 @@
   --shadow: 65 49 36;
   --sage: 96 128 104;
   --rose: 176 92 100;
+  --sky: 78 116 156;
   --moon: 196 154 58;
 }
 
@@ -27,6 +28,7 @@
   --shadow: 0 0 0;
   --sage: 140 178 148;
   --rose: 214 128 134;
+  --sky: 138 174 212;
   --moon: 232 200 120;
 }
 
@@ -1265,8 +1267,17 @@ input::placeholder {
   background: rgb(var(--rose) / 0.18);
 }
 
+.calendar-day.has-memory.day-holiday {
+  border-color: rgb(var(--sky) / 0.5);
+  background: rgb(var(--sky) / 0.18);
+}
+
 .calendar-day.has-memory.day-leave:hover {
   background: rgb(var(--rose) / 0.3);
+}
+
+.calendar-day.has-memory.day-holiday:hover {
+  background: rgb(var(--sky) / 0.3);
 }
 
 .calendar-day.selected.day-remote,
@@ -1281,12 +1292,22 @@ input::placeholder {
   background: rgb(var(--rose));
 }
 
+.calendar-day.selected.day-holiday,
+.calendar-day.selected.day-holiday:hover {
+  border-color: rgb(var(--sky));
+  background: rgb(var(--sky));
+}
+
 .workplace-option.day-remote .workplace-highlight {
   background: rgb(var(--sage));
 }
 
 .workplace-option.day-leave .workplace-highlight {
   background: rgb(var(--rose));
+}
+
+.workplace-option.day-holiday .workplace-highlight {
+  background: rgb(var(--sky));
 }
 
 .journal-tabs {
@@ -1367,6 +1388,10 @@ input::placeholder {
   background: rgb(var(--rose));
 }
 
+.calendar-legend .day-holiday .calendar-legend-dot {
+  background: rgb(var(--sky));
+}
+
 .visibility-toggle {
   display: flex;
   align-items: center;
@@ -1404,6 +1429,10 @@ input::placeholder {
 
 .day-badge.day-leave {
   background: rgb(var(--rose) / 0.22);
+}
+
+.day-badge.day-holiday {
+  background: rgb(var(--sky) / 0.22);
 }
 
 .leave-reasons {
@@ -2003,6 +2032,21 @@ input::placeholder {
   }
 }
 
+/* Four day types only fit with their short names here. */
+@media (max-width: 700px) {
+  .workplace-option {
+    padding: 0 8px;
+  }
+
+  .workplace-label-long {
+    display: none;
+  }
+
+  .workplace-label-short {
+    display: inline;
+  }
+}
+
 @media (max-width: 520px) {
   .brand-mark {
     font-size: 1.28rem;
@@ -2047,16 +2091,12 @@ input::placeholder {
   }
 
   .workplace-option {
-    padding: 0 8px;
+    padding: 0 4px;
+    font-size: clamp(0.8rem, 4vw, 1rem);
   }
 
-  .workplace-option svg,
-  .workplace-label-long {
+  .workplace-option svg {
     display: none;
-  }
-
-  .workplace-label-short {
-    display: inline;
   }
 
   .crop-actions {

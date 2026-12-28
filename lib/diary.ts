@@ -18,6 +18,19 @@ export function deriveDayType(location: string): DayType | undefined {
   return location === HOME_LOCATION || /\bhome\b/i.test(location) ? "remote" : undefined;
 }
 
+// The title a day off gets when none is typed; null for working days.
+export function getDayOffTitle(dayType?: DayType | null, leaveReason?: string) {
+  if (dayType === "holiday") {
+    return "Office holiday";
+  }
+
+  if (dayType === "leave") {
+    return leaveReason ? `On leave · ${leaveReason}` : "On leave";
+  }
+
+  return null;
+}
+
 export function getMapQuery(location: string, point?: { lat: number; lng: number }) {
   if (point) {
     return `${point.lat},${point.lng}`;
