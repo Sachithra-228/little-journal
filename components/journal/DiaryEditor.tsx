@@ -13,7 +13,7 @@ import { motion } from "framer-motion";
 import { PhotoUploader } from "@/components/journal/PhotoUploader";
 import { DatePicker } from "@/components/journal/DatePicker";
 import { DayTypeSwitch } from "@/components/journal/DayTypeSwitch";
-import { HOME_LOCATION, ONSITE_LOCATION, getMapQuery } from "@/lib/diary";
+import { HOME_LOCATION, ONSITE_LOCATION, getDayOffTitle, getMapQuery } from "@/lib/diary";
 import { getJournal, isWorkJournal, leaveReasons, type DayType } from "@/lib/journals";
 import { formatLongDate, formatWeekday, toDateInputValue } from "@/lib/utils";
 import type { DiaryDraft, DiaryEntry, DiaryImage, DiaryLocationPoint } from "@/types/diary";
@@ -41,7 +41,11 @@ export function DiaryEditor({
 }: DiaryEditorProps) {
   const initial = editingEntry;
   const isWork = isWorkJournal(journal);
-  const [title, setTitle] = useState(initial?.title ?? "");
+  const [title, setTitle] = useState(() => {
+    // An automatic day-off title is left blank so it follows the day type.
+    const saved = initial?.title ?? "";
+    return saved === getDayOffTitle(initial?.dayType, initial?.leaveReason) ? "" : saved;
+  });
   const [content, setContent] = useState(initial?.content ?? "");
   const [location, setLocation] = useState(initial?.location ?? (isWork ? ONSITE_LOCATION : ""));
   const [dayType, setDayType] = useState<DayType | null>(
@@ -56,8 +60,9 @@ export function DiaryEditor({
   const [locationStatus, setLocationStatus] = useState("");
 
   const onLeave = isWork && dayType === "leave";
-  // A leave day needs no story; the reason is enough.
-  const canSave = content.trim().length > 0 || title.trim().length > 0 || onLeave;
+  // A day off (leave or office holiday) needs no story or title.
+  const dayOffTitle = isWork ? getDayOffTitle(dayType, leaveReason) : null;
+  const canSave = content.trim().length > 0 || title.trim().length > 0 || dayOffTitle !== null;
   const dateLabel = useMemo(() => formatLongDate(selectedDate), [selectedDate]);
 
   function chooseDayType(next: DayType) {
@@ -78,7 +83,7 @@ export function DiaryEditor({
       dayType: isWork ? dayType ?? undefined : undefined,
       leaveReason: onLeave ? leaveReason || undefined : undefined,
       date: selectedDate,
-      title: title.trim() || (onLeave ? `On leave${leaveReason ? ` · ${leaveReason}` : ""}` : title),
+      title: title.trim() || (dayOffTitle ?? title),
       content,
       // Mood and tags are no longer asked for; older pages keep what they had.
       mood: initial?.mood ?? "Normal",
@@ -204,7 +209,7 @@ export function DiaryEditor({
             className="title-input"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder={onLeave ? "On leave (optional title)" : "A short title"}
+            placeholder={dayOffTitle ?? "A short title"}
           />
 
           <label className="sr-only" htmlFor="entry-content">

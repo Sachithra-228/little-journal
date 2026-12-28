@@ -13,6 +13,7 @@ import {
   createEntry,
   deleteEntry,
   filterEntries,
+  getDayOffTitle,
   getEntryByDate,
   getMemoryStats,
   sortEntries,
@@ -159,15 +160,15 @@ export function JournalApp() {
     });
   }
 
-  function markLeave(date: string, reason: string) {
+  function markDayOff(date: string, dayType: "leave" | "holiday", reason?: string) {
     const journal = activeJournal;
     withOwner((pattern) => {
       const entry = createEntry({
         journal,
-        dayType: "leave",
+        dayType,
         leaveReason: reason,
         date,
-        title: `On leave · ${reason}`,
+        title: getDayOffTitle(dayType, reason) ?? "",
         content: "",
         mood: "Normal",
         location: "",
@@ -175,8 +176,12 @@ export function JournalApp() {
         images: []
       });
       setEntries((current) => sortEntries([entry, ...current]));
-      setNotice("Marked as leave. Syncing...");
-      syncEntry(entry, "Leave day saved.", pattern);
+      setNotice(`Marked as ${dayType === "leave" ? "leave" : "an office holiday"}. Syncing...`);
+      syncEntry(
+        entry,
+        dayType === "leave" ? "Leave day saved." : "Office holiday saved.",
+        pattern
+      );
     });
   }
 
@@ -392,7 +397,7 @@ export function JournalApp() {
               ? { personalPublic, onToggle: togglePersonalVisibility }
               : null
           }
-          onMarkLeave={markLeave}
+          onMarkDayOff={markDayOff}
           entries={visibleEntries}
           totalEntries={journalEntries.length}
           onOpen={(entry) => setActiveEntryId(entry.id)}

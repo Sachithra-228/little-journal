@@ -10,6 +10,7 @@ import {
   Lock,
   MapPin,
   Palmtree,
+  PartyPopper,
   PenLine,
   Pencil,
   X
@@ -28,7 +29,7 @@ interface DiaryTimelineProps {
   canShare: boolean;
   // Only for the owner, on the personal diary.
   visibility: { personalPublic: boolean; onToggle: () => void } | null;
-  onMarkLeave: (date: string, reason: string) => void;
+  onMarkDayOff: (date: string, dayType: "leave" | "holiday", reason?: string) => void;
   entries: DiaryEntry[];
   totalEntries: number;
   onOpen: (entry: DiaryEntry) => void;
@@ -43,7 +44,8 @@ const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dayTypeLabels: Record<DayType, string> = {
   onsite: "Onsite",
   remote: "Work from home",
-  leave: "Leave"
+  leave: "Leave",
+  holiday: "Office holiday"
 };
 
 export function DiaryTimeline({
@@ -52,7 +54,7 @@ export function DiaryTimeline({
   onJournalChange,
   canShare,
   visibility,
-  onMarkLeave,
+  onMarkDayOff,
   entries,
   totalEntries,
   onOpen,
@@ -395,7 +397,7 @@ export function DiaryTimeline({
             <h3>No memory for this day yet.</h3>
             <p>
               {isWork
-                ? "Write about it, or mark it as a leave day."
+                ? "Write about it, or mark it as leave or an office holiday."
                 : "Write it now and it will appear here on the calendar."}
             </p>
             <div className="calendar-story-actions">
@@ -418,6 +420,16 @@ export function DiaryTimeline({
                   Mark as leave
                 </button>
               ) : null}
+              {isWork ? (
+                <button
+                  className="quiet-button"
+                  type="button"
+                  onClick={() => onMarkDayOff(emptySelectedDate, "holiday")}
+                >
+                  <PartyPopper size={16} />
+                  Office holiday
+                </button>
+              ) : null}
             </div>
             {choosingLeave ? (
               <div className="leave-reasons">
@@ -428,7 +440,7 @@ export function DiaryTimeline({
                       key={reason}
                       type="button"
                       className="tag-chip"
-                      onClick={() => onMarkLeave(emptySelectedDate, reason)}
+                      onClick={() => onMarkDayOff(emptySelectedDate, "leave", reason)}
                     >
                       {reason}
                     </button>

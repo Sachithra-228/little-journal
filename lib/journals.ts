@@ -1,9 +1,10 @@
-export type DayType = "onsite" | "remote" | "leave";
+export type DayType = "onsite" | "remote" | "leave" | "holiday";
 
 export interface Journal {
   id: string;
   name: string;
-  // Work diaries track onsite / work-from-home / leave days on their calendar.
+  // Work diaries track onsite / work-from-home / leave / office holiday days on
+  // their calendar.
   kind: "work" | "personal";
 }
 
@@ -18,7 +19,8 @@ export const DEFAULT_JOURNAL = "sandbox";
 // Hidden from visitors unless the owner makes it public.
 export const PRIVATE_JOURNAL = "personal";
 
-export const dayTypes: DayType[] = ["onsite", "remote", "leave"];
+// "leave" is a day you took off; "holiday" is a day the office gave everyone.
+export const dayTypes: DayType[] = ["onsite", "remote", "leave", "holiday"];
 
 export const leaveReasons = ["Sick", "Personal", "Holiday", "Other"];
 
